@@ -2,8 +2,8 @@ import psutil
 
 
 def get_cpu_info():
-    cpu_usage = psutil.cpu_percent(interval=1)
-    core_usage = psutil.cpu_percent(interval=1, percpu=True)
+    cpu_usage = psutil.cpu_percent(interval=None)
+    core_usage = psutil.cpu_percent(interval=None, percpu=True)
     cpu_freq = psutil.cpu_freq()
 
     if cpu_freq is not None:
@@ -18,7 +18,11 @@ def get_cpu_info():
     return {
         "usage": cpu_usage,
         "core_usage": core_usage,
-        "cpu_freq": {"current": current, "min": min_freq, "max": max_freq},
+        "cpu_freq": {
+            "current": current,
+            "min": min_freq,
+            "max": max_freq,
+        },
     }
 
 
