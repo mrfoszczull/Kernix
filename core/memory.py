@@ -1,5 +1,6 @@
-import psutil
 from math import pow
+
+import psutil
 
 
 def bytes_to_gib(byte_count):

@@ -1,7 +1,8 @@
-import psutil
-import socket
 import platform
+import socket
 from datetime import datetime
+
+import psutil
 
 
 def get_system_info():
