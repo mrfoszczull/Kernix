@@ -37,9 +37,15 @@ def get_processes():
 def sort_processes(processes, sort_by="memory_percent", reverse=True):
     allowed_fields = {
         "memory_percent",
+        "memory_rss",
+        "memory_vms",
         "cpu_percent",
         "pid",
         "name",
+        "username",
+        "status",
+        "create_time",
+        "num_threads",
     }
 
     if sort_by not in allowed_fields:
@@ -52,14 +58,65 @@ def sort_processes(processes, sort_by="memory_percent", reverse=True):
     )
 
 
-def filter_processes(processes, name=None):
-    if name is None:
+def filter_processes(
+    processes,
+    name=None,
+    pid=None,
+    username=None,
+    status=None,
+):
+    filtered_processes = list(processes)
+
+    if name is not None:
+        name = name.lower()
+        filtered_processes = [
+            process for process in filtered_processes if name in process["name"].lower()
+        ]
+
+    if pid is not None:
+        filtered_processes = [
+            process for process in filtered_processes if process["pid"] == pid
+        ]
+
+    if username is not None:
+        username = username.lower()
+        filtered_processes = [
+            process
+            for process in filtered_processes
+            if process["username"].lower() == username
+        ]
+
+    if status is not None:
+        status = status.lower()
+        filtered_processes = [
+            process
+            for process in filtered_processes
+            if process["status"].lower() == status
+        ]
+
+    return filtered_processes
+
+
+def limit_processes(processes, limit=None):
+    if limit is None:
         return processes
 
-    name = name.lower()
+    if not isinstance(limit, int) or isinstance(limit, bool) or limit < 0:
+        raise ValueError("Limit must be a non-negative integer")
 
-    return [process for process in processes if name in process["name"].lower()]
+    return processes[:limit]
 
 
 if __name__ == "__main__":
-    print(get_processes())
+    processes = get_processes()
+
+    processes = sort_processes(
+        processes,
+        sort_by="memory_percent",
+        reverse=True,
+    )
+
+    processes = limit_processes(processes, limit=10)
+
+    for process in processes:
+        print(process)
